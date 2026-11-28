@@ -1,0 +1,28 @@
+name: CoreNova IAM & IaC Security Gate
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tf"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/iam/*.json"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run CoreNova deterministic security gate
+        env:
+          CORENOVA_AUDIT_API_KEY: ${{ secrets.CORENOVA_AUDIT_API_KEY }}
+        run: |
+          FILES=$(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- '*.tf' '*.yaml' '*.yml' '*iam*.json' || true)
+          if [ -n "$FILES" ]; then
+            python3 examples/python/audit_gate.py $FILES
+          else
+            echo "No IAM/IaC files changed."
+          fi

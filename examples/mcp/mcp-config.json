@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "corenova-cloud-audit": {
+      "type": "http",
+      "url": "https://audit.corenovacloud.com/mcp"
+    }
+  }
+}
