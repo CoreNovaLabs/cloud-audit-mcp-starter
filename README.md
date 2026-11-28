@@ -9,10 +9,14 @@ Drop-in **MCP client config + GitHub Actions PR gate** for running the exact sam
 - **Terraform & CloudFormation (`/v1/scan/iac`):** `0.0.0.0/0` SSH/RDP/DB security groups, public S3 ACLs, disabled EBS/RDS encryption, publicly accessible RDS, IMDSv1 (`http_tokens = optional`), hardcoded AWS `AKIA`/`ASIA` keys.
 - **Kubernetes & Dockerfiles (`/v1/scan/k8s`):** `privileged: true`, `hostNetwork`/`hostPID`, root UID `0`, `cluster-admin` bindings, `:latest` tags, `curl | sh`.
 
-## Live Zero-Retention Sandbox
+## Live Zero-Retention Sandbox (v1.1.0 · Exact Line Numbers + SARIF 2.1.0)
 - Endpoint: `https://audit.corenovacloud.com`
 - Health: `https://audit.corenovacloud.com/health`
-- Streamable HTTP MCP: `https://audit.corenovacloud.com/mcp`
+- Streamable HTTP MCP: `https://audit.corenovacloud.com/mcp` (`audit_aws_iam_policy`, `audit_iac_template`, `audit_k8s_or_dockerfile`, `audit_to_sarif`)
+- GitHub Code Scanning SARIF 2.1.0: `POST https://audit.corenovacloud.com/v1/scan/sarif` (also `?format=sarif` on all scan endpoints)
+
+## GitHub Code Scanning SARIF PR Gate
+Drop `.github/workflows/corenova-sarif-gate.yml` + `examples/python/sarif_gate.py` into any repository to run the **exact same deterministic rule engine** used by your AI coding agent over MCP, emit OASIS SARIF 2.1.0 with exact `startLine` locations, annotate PR diffs via `github/codeql-action/upload-sarif@v3`, and block merges on critical/high risks.
 
 ## MCP Client Configuration (`examples/mcp/mcp-config.json`)
 ```json

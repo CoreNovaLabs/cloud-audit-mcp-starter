@@ -1,0 +1,46 @@
+name: CoreNova Cloud Security SARIF Gate
+
+on:
+  pull_request:
+    paths:
+      - "**/*.tf"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/iam/*.json"
+      - "**/Dockerfile*"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sarif-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run CoreNova deterministic audit (SARIF 2.1.0)
+        id: audit
+        continue-on-error: true
+        env:
+          CORENOVA_AUDIT_API_KEY: ${{ secrets.CORENOVA_AUDIT_API_KEY }}
+          CORENOVA_SARIF_OUT: corenova-audit.sarif
+        run: |
+          FILES=$(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- '*.tf' '*.yaml' '*.yml' '*iam*.json' '*Dockerfile*' || true)
+          if [ -n "$FILES" ]; then
+            python3 examples/python/sarif_gate.py $FILES
+          else
+            echo "No IAM/IaC/K8s/Docker files changed."
+          fi
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('corenova-audit.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: corenova-audit.sarif
+      - name: Enforce merge gate on block
+        if: steps.audit.outcome == 'failure'
+        run: exit 1
