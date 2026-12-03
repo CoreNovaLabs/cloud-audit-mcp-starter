@@ -1,7 +1,7 @@
 # CoreNova Cloud IAM & IaC Security Audit — MCP & CI/CD Gate Starter
 
 > **Now PUBLIC on AWS Marketplace** (`Starter $29/mo · Team $99/mo · Business $299/mo`): https://aws.amazon.com/marketplace/seller-profile?id=seller-kbf3ztbtbdc5o  
-> **1080p Architecture & Demo Walkthrough (YouTube):** https://www.youtube.com/watch?v=OxuhwZJxIUs
+> **1080p Architecture & Demo Walkthrough (YouTube):** https://www.youtube.com/watch?v=DyHZ3D2HNZ8
 
 Drop-in **MCP client config + GitHub Actions PR gate** for running the exact same sub-15ms deterministic cloud security audit engine both inside your AI coding agent (Claude Code, Cursor, Amazon Bedrock Agents) and inside CI/CD—zero data retention.
 
